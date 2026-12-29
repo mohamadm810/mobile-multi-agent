@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/studio_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp">
+<TextView android:id="@+id/studio_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp"/>
+<TextView android:id="@+id/studio_body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" android:paddingStart="8dp"/>
+<TextClock android:id="@+id/studio_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textSize="22sp" android:paddingStart="8dp"/>
+</LinearLayout>

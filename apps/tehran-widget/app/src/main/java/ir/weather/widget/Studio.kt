@@ -31,9 +31,10 @@ class StudioActivity : Activity() {
             try {
                 val obj = JSONObject(raw)
                 require(obj.optString("format") == "widget-studio-v1")
-                startActivity(Intent(this@StudioActivity, EditorActivity::class.java).putExtra("template",obj.toString()))
+                if(obj.optString("type")=="alarm") startActivity(Intent(this@StudioActivity, AlarmImportActivity::class.java).putExtra("raw",obj.toString())) else startActivity(Intent(this@StudioActivity, EditorActivity::class.java).putExtra("template",obj.toString()))
             } catch (_: Exception) { Toast.makeText(this@StudioActivity,"قالب معتبر نیست",Toast.LENGTH_LONG).show() }
         } })
+        box.addView(Button(this).apply { text="وارد کردن فایل ویجت آلارم"; setOnClickListener { startActivity(Intent(this@StudioActivity,AlarmImportActivity::class.java)) } })
         box.addView(Button(this).apply { text="تنظیمات آب‌وهوای زنده تهران"; setOnClickListener { startActivity(Intent(this@StudioActivity,ConfigActivity::class.java)) } })
         val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, StudioWidget::class.java))
         ids.forEach { id ->

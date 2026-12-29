@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/alarm_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="#172338">
+<ViewFlipper android:layout_width="32dp" android:layout_height="32dp" android:autoStart="true" android:flipInterval="650">
+<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/alarm_bell_a" android:contentDescription="آلارم"/>
+<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/alarm_bell_b" android:contentDescription="آلارم"/>
+</ViewFlipper>
+<TextView android:id="@+id/alarm_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="16sp" android:gravity="center"/>
+</LinearLayout>

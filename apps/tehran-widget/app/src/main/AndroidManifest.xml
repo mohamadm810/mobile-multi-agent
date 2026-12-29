@@ -6,4 +6,7 @@
 <activity android:name=".EditorActivity" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter></activity>
 <receiver android:name=".StudioWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/></receiver>
 <service android:name=".StudioJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+<activity android:name=".ConfigActivity" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter></activity>
+<receiver android:name=".WeatherWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_info"/></receiver>
+<service android:name=".RenderJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
 </application></manifest>

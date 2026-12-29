@@ -36,6 +36,8 @@ class AlarmImportActivity:Activity(){
  }
  override fun onCreate(s:Bundle?){super.onCreate(s)
  try {
+ val rawExtra=intent.getStringExtra("raw")
+ if(rawExtra!=null){ pin(rawExtra); finish(); return }
  val uri=intent.data
  if(uri!=null) { val raw=contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText().take(8192) }; pin(raw); finish(); return }
  val b=Button(this); b.text="انتخاب فایل ویجت آلارم"; b.setOnClickListener { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),42) }; setContentView(b)

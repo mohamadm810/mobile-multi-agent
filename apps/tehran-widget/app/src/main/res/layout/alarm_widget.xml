@@ -1,7 +1,10 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/alarm_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="#172338">
-<ViewFlipper android:layout_width="32dp" android:layout_height="32dp" android:autoStart="true" android:flipInterval="650">
-<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/alarm_bell_a" android:contentDescription="آلارم"/>
-<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/alarm_bell_b" android:contentDescription="آلارم"/>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/alarm_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/alarm_glass">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="3dp">
+<ViewFlipper android:layout_width="30dp" android:layout_height="30dp" android:autoStart="true" android:flipInterval="280">
+<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/alarm_bell_a" android:contentDescription="زنگ آلارم"/>
+<ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/alarm_bell_b" android:contentDescription="زنگ آلارم"/>
 </ViewFlipper>
-<TextView android:id="@+id/alarm_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="16sp" android:gravity="center"/>
+<TextView android:id="@+id/alarm_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:shadowColor="#AA000000" android:shadowRadius="5"/>
+<TextView android:id="@+id/alarm_caption" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="آلارم" android:textColor="#DDF5FAFF" android:textSize="7sp" android:gravity="center" android:maxLines="1"/>
 </LinearLayout>
+</FrameLayout>

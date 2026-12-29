@@ -25,6 +25,16 @@ class StudioActivity : Activity() {
         box.addView(TextView(this).apply { text = "Widget Studio"; textSize = 28f })
         box.addView(TextView(this).apply { text = "ساخت و نصب ویجت روی صفحه اصلی"; textSize = 18f })
         box.addView(Button(this).apply { text = "ساخت ویجت جدید"; setOnClickListener { startActivity(Intent(this@StudioActivity, EditorActivity::class.java)) } })
+        box.addView(Button(this).apply { text = "افزودن طرح از متن کپی‌شده"; setOnClickListener {
+            val clip = getSystemService(android.content.ClipboardManager::class.java).primaryClip
+            val raw = clip?.getItemAt(0)?.coerceToText(this@StudioActivity)?.toString() ?: ""
+            try {
+                val obj = JSONObject(raw)
+                require(obj.optString("format") == "widget-studio-v1")
+                startActivity(Intent(this@StudioActivity, EditorActivity::class.java).putExtra("template",obj.toString()))
+            } catch (_: Exception) { Toast.makeText(this@StudioActivity,"قالب معتبر نیست",Toast.LENGTH_LONG).show() }
+        } })
+        box.addView(Button(this).apply { text="تنظیمات آب‌وهوای زنده تهران"; setOnClickListener { startActivity(Intent(this@StudioActivity,ConfigActivity::class.java)) } })
         val ids = AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this, StudioWidget::class.java))
         ids.forEach { id ->
             val cfg = config(this, id)
@@ -44,7 +54,7 @@ class EditorActivity : Activity() {
         super.onCreate(state)
         id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (id != AppWidgetManager.INVALID_APPWIDGET_ID) setResult(RESULT_CANCELED)
-        val cfg = if (id != AppWidgetManager.INVALID_APPWIDGET_ID) config(this,id) else JSONObject()
+        val cfg = if (id != AppWidgetManager.INVALID_APPWIDGET_ID) config(this,id) else try { JSONObject(intent.getStringExtra("template") ?: "{}") } catch (_: Exception) { JSONObject() }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(28,36,28,28) }
         box.addView(TextView(this).apply { text = "ویرایشگر ویجت • 4×1"; textSize = 24f })
         val types = listOf("متن دلخواه", "ساعت", "آب‌وهوا")

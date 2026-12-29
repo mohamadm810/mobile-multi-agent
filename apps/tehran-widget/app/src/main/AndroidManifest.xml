@@ -10,5 +10,10 @@
 <receiver android:name=".WeatherWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/weather_info"/></receiver>
 <service android:name=".RenderJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
 <activity android:name=".AlarmImportActivity" android:exported="true"/>
+<activity android:name=".AlarmOpenActivity" android:exported="false"/>
+<service android:name=".SamsungAlarmAccessibilityService" android:label="خواندن آلارم‌های ساعت سامسونگ" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="false">
+<intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+<meta-data android:name="android.accessibilityservice" android:resource="@xml/samsung_alarm_accessibility"/>
+</service>
 <receiver android:name=".AlarmWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/alarm_widget_info"/></receiver>
 </application></manifest>

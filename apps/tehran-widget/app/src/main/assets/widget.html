@@ -105,7 +105,7 @@ async function request(url){
  try{const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}
 }
 let loading=false;
-function errorLabel(e){return String(e&&e.message||e||'Unknown error').replace(/https?:\\/\\/[^ ]+/g,'API').slice(0,36);}
+function errorLabel(e){return String(e&&e.message||e||'Unknown error').slice(0,36);}
 async function load(){
  if(loading)return;loading=true;lastError='';
  try{

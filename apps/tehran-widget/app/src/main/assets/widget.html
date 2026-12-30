@@ -94,7 +94,16 @@ function metData(j){
  const [rise,set]=solar(now);
  return {source:'MET Norway',current:{time:Date.parse(row.time)/1000,temperature_2m:d.instant.details.air_temperature,weather_code:code,cloud_cover:d.instant.details.cloud_area_fraction||0},daily:{sunrise:[rise],sunset:[set],temperature_2m_max:[Math.max(...temps)],temperature_2m_min:[Math.min(...temps)]}};
 }
-async function request(url){const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),8000);try{const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
+let requestId=0;const pending=new Map();
+window.nativeResult=(id,body)=>{const p=pending.get(id);if(!p)return;pending.delete(id);clearTimeout(p.timer);try{if(!body)throw Error('Network unavailable');p.resolve(JSON.parse(body));}catch(e){p.reject(e);}};
+async function request(url){
+ if(typeof Android!=='undefined'&&typeof Android.request==='function')return new Promise((resolve,reject)=>{
+  const id=++requestId,timer=setTimeout(()=>{pending.delete(id);reject(Error('Timeout'));},18000);
+  pending.set(id,{resolve,reject,timer});Android.request(url,id);
+ });
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+ try{const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}
+}
 let loading=false;
 async function load(){
  if(loading)return;loading=true;

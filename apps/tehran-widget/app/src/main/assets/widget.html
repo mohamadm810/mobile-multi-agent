@@ -14,7 +14,7 @@ canvas{width:100%;height:100%;display:block}
 const URL_API='https://api.open-meteo.com/v1/forecast?latitude=35.6892&longitude=51.3890&current=temperature_2m,weather_code,cloud_cover&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Asia%2FTehran&timeformat=unixtime&forecast_days=1';
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const W=900,H=300;
-let data=null,demo=-1,offline=false;
+let data=null,demo=-1,offline=false,lastError='';
 const S={cloud:0,rain:0,snow:0,fog:0,dark:0,day:1,dusk:0},T={...S};
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const stars=Array.from({length:90},()=>[rnd()*W,rnd()*150,rnd()*1.3+.3,rnd()*6]);
@@ -68,11 +68,11 @@ function setWeather(code,cover,day,dusk){
 }
 function update(){
  if(demo>=0){const [name,code,day,dusk]=DEMOS[demo];setWeather(code,code===3?90:code===1?30:0,day,dusk);$('desc').textContent='Preview: '+name;return;}
- if(!data){$('desc').textContent=offline?'No connection':'Loading…';return}
+ if(!data){$('desc').textContent=offline?'Connection failed':'Loading…';$('hl').textContent=lastError;return}
  const c=data.current,d=data.daily,now=Date.now()/1000,rise=d.sunrise[0],set=d.sunset[0];$('w').title='Weather: '+(data.source||'Open-Meteo')+' • '+new Date(c.time*1000).toLocaleString('fa-IR');
  const day=clamp((now-rise+2400)/4800)*clamp((set+2400-now)/4800);
  const dusk=clamp(1-Math.min(Math.abs(now-rise),Math.abs(now-set))/3600);
- setWeather(c.weather_code,c.cloud_cover,day,dusk);$('temp').textContent=Math.round(c.temperature_2m)+'°';$('desc').textContent=describe(c.weather_code)+(offline?' (saved)':'');$('hl').textContent='↑ '+Math.round(d.temperature_2m_max[0])+'°C  ↓ '+Math.round(d.temperature_2m_min[0])+'°C';
+ setWeather(c.weather_code,c.cloud_cover,day,dusk);$('temp').textContent=Math.round(c.temperature_2m)+'°';$('desc').textContent=describe(c.weather_code)+(offline?' (saved)':'');$('hl').textContent=offline&&lastError?lastError:'↑ '+Math.round(d.temperature_2m_max[0])+'°C  ↓ '+Math.round(d.temperature_2m_min[0])+'°C';
 }
 // Primary: Open-Meteo (best-match national weather models). Backup: MET Norway.
 const BACKUP='https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=35.6892&lon=51.3890';
@@ -95,7 +95,7 @@ function metData(j){
  return {source:'MET Norway',current:{time:Date.parse(row.time)/1000,temperature_2m:d.instant.details.air_temperature,weather_code:code,cloud_cover:d.instant.details.cloud_area_fraction||0},daily:{sunrise:[rise],sunset:[set],temperature_2m_max:[Math.max(...temps)],temperature_2m_min:[Math.min(...temps)]}};
 }
 let requestId=0;const pending=new Map();
-window.nativeResult=(id,body)=>{const p=pending.get(id);if(!p)return;pending.delete(id);clearTimeout(p.timer);try{if(!body)throw Error('Network unavailable');p.resolve(JSON.parse(body));}catch(e){p.reject(e);}};
+window.nativeResult=(id,body)=>{const p=pending.get(id);if(!p)return;pending.delete(id);clearTimeout(p.timer);try{if(!body)throw Error('Empty response');const value=JSON.parse(body);if(value&&value._http_error)throw Error('HTTP '+value._http_error);if(value&&value._error)throw Error(value._error);p.resolve(value);}catch(e){p.reject(e);}};
 async function request(url){
  if(typeof Android!=='undefined'&&typeof Android.request==='function')return new Promise((resolve,reject)=>{
   const id=++requestId,timer=setTimeout(()=>{pending.delete(id);reject(Error('Timeout'));},18000);
@@ -105,13 +105,15 @@ async function request(url){
  try{const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}
 }
 let loading=false;
+function errorLabel(e){return String(e&&e.message||e||'Unknown error').replace(/https?:\\/\\/[^ ]+/g,'API').slice(0,36);}
 async function load(){
- if(loading)return;loading=true;
+ if(loading)return;loading=true;lastError='';
  try{
-  let next;try{next=await request(URL_API);if(!valid(next))throw Error('Invalid');next.source='Open-Meteo';}
-  catch(e){next=metData(await request(BACKUP));if(!valid(next))throw Error('Invalid backup');}
-  data=next;offline=false;try{localStorage.setItem('thr',JSON.stringify(data))}catch(e){}
- }catch(e){offline=true;}finally{loading=false;update();}
+  let next;
+  try{next=await request(URL_API);if(!valid(next))throw Error('Invalid data');next.source='Open-Meteo';}
+  catch(primary){const first=errorLabel(primary);try{next=metData(await request(BACKUP));if(!valid(next))throw Error('Invalid data');}catch(backup){throw Error('OM '+first+' | MET '+errorLabel(backup));}}
+  data=next;offline=false;lastError='';try{localStorage.setItem('thr',JSON.stringify(data))}catch(e){}
+ }catch(e){offline=true;lastError=errorLabel(e);}finally{loading=false;update();}
 }
 
 try{const s=JSON.parse(localStorage.getItem('thr'));if(s&&Date.now()/1000-s.current.time<10800){data=s;offline=true}}catch(e){}

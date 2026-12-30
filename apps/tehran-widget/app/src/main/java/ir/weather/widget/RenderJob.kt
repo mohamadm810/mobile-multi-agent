@@ -49,7 +49,7 @@ class RenderJob : JobService() {
                     }
                     val result = org.json.JSONObject.quote(body ?: "")
                     main.post {
-                        if (active[params.jobId]?.first === web) web.evaluateJavascript("window.nativeResult($result)", null)
+                        if (active[params.jobId]?.first === web) web.evaluateJavascript("window.nativeResult($requestId,$result)", null)
                     }
                 }.start()
             }

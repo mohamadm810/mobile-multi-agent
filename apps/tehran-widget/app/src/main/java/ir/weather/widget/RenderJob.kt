@@ -30,6 +30,30 @@ class RenderJob : JobService() {
         val count = if (getSharedPreferences("s", 0).getBoolean("animate", true)) 10 else 1
         web.addJavascriptInterface(object {
             @JavascriptInterface
+            fun request(url: String, requestId: Int) {
+                val allowed = url.startsWith("https://api.open-meteo.com/v1/forecast?") || url.startsWith("https://api.met.no/weatherapi/locationforecast/2.0/compact?")
+                Thread {
+                    var body: String? = null
+                    if (allowed) {
+                        try {
+                            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                            conn.connectTimeout = 8000
+                            conn.readTimeout = 8000
+                            conn.setRequestProperty("User-Agent", "TehranWeatherWidget/1.0")
+                            conn.setRequestProperty("Accept", "application/json")
+                            conn.instanceFollowRedirects = false
+                            try {
+                                if (conn.responseCode == 200) body = conn.inputStream.bufferedReader().use { it.readText() }
+                            } finally { conn.disconnect() }
+                        } catch (_: Exception) { }
+                    }
+                    val result = org.json.JSONObject.quote(body ?: "")
+                    main.post {
+                        if (active[params.jobId]?.first === web) web.evaluateJavascript("window.nativeResult($result)", null)
+                    }
+                }.start()
+            }
+            @JavascriptInterface
             fun frames(json: String) {
                 main.post {
                     if (active[id]?.first === web) {

@@ -18,7 +18,7 @@ class WeatherWidget : AppWidgetProvider() {
         fun schedule(context: Context) {
             val jobs = context.getSystemService(JobScheduler::class.java)
             val service = ComponentName(context, RenderJob::class.java)
-            val minutes = context.getSharedPreferences("s", 0).getInt("minutes", 15)
+            val minutes = context.getSharedPreferences("s", 0).getInt("minutes", 30)
             val period = minutes * 60_000L
             if (jobs.getPendingJob(1)?.intervalMillis != period) {
                 jobs.schedule(JobInfo.Builder(1, service).setPeriodic(period).setPersisted(true).build())

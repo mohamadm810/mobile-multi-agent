@@ -41,11 +41,20 @@ class RenderJob : JobService() {
                             conn.readTimeout = 8000
                             conn.setRequestProperty("User-Agent", "TehranWeatherWidget/1.0")
                             conn.setRequestProperty("Accept", "application/json")
-                            conn.instanceFollowRedirects = false
+                            conn.instanceFollowRedirects = true
                             try {
-                                if (conn.responseCode == 200) body = conn.inputStream.bufferedReader().use { it.readText() }
+                                val status = conn.responseCode
+                                body = if (status in 200..299) {
+                                    conn.inputStream.bufferedReader().use { it.readText() }
+                                } else {
+                                    org.json.JSONObject().put("_http_error", status).toString()
+                                }
                             } finally { conn.disconnect() }
-                        } catch (_: Exception) { }
+                        } catch (e: Exception) {
+                            body = org.json.JSONObject().put("_error", e.javaClass.simpleName).toString()
+                        }
+                    } else {
+                        body = org.json.JSONObject().put("_error", "Blocked URL").toString()
                     }
                     val result = org.json.JSONObject.quote(body ?: "")
                     main.post {

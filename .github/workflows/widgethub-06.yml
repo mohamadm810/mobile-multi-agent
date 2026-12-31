@@ -14,6 +14,8 @@ jobs:
           test -f WidgetHub-native-0.6.zip
           mkdir widgethub-build
           unzip -q WidgetHub-native-0.6.zip -d widgethub-build
+      - name: Add Tehran weather template
+        run: cp widgethub-overlays/tehran-weather.json widgethub-build/app/src/main/assets/templates/weather.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

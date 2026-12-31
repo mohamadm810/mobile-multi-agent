@@ -1,0 +1,30 @@
+name: Build WidgetHub 0.6
+on:
+  workflow_dispatch:
+  push:
+    branches: [widgethub-0.6]
+    paths: [WidgetHub-native-0.6.zip, .github/workflows/widgethub-06.yml]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project
+        run: |
+          test -f WidgetHub-native-0.6.zip
+          mkdir widgethub-build
+          unzip -q WidgetHub-native-0.6.zip -d widgethub-build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        working-directory: widgethub-build
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WidgetHub-0.6-APK
+          path: widgethub-build/app/build/outputs/apk/debug/*.apk

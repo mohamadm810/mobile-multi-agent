@@ -1,0 +1,13 @@
+name: Inspect WidgetHub import
+on: workflow_dispatch
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q WidgetHub-0.8-reviewed-source.zip -d /tmp/src
+          cat /tmp/src/app/src/main/java/ai/widgethub/Importer.kt
+          cat /tmp/src/LIVEWIDGET.md
+          cat /tmp/src/examples/tehran-weather.livewidget
+          cat /tmp/src/app/src/main/java/ai/widgethub/MainActivity.kt

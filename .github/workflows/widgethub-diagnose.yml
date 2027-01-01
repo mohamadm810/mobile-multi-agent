@@ -1,5 +1,8 @@
 name: Inspect WidgetHub import
-on: workflow_dispatch
+on:
+  push:
+    branches: [widgethub-0.6]
+    paths: [.github/workflows/widgethub-diagnose.yml]
 jobs:
   inspect:
     runs-on: ubuntu-latest

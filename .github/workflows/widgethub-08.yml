@@ -1,0 +1,33 @@
+name: Build WidgetHub 0.8
+on:
+  workflow_dispatch:
+  push:
+    branches: [widgethub-0.6]
+    paths: [WidgetHub-0.8-reviewed-source.zip, .github/workflows/widgethub-08.yml]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source
+        run: |
+          test -f WidgetHub-0.8-reviewed-source.zip
+          mkdir build08
+          unzip -q WidgetHub-0.8-reviewed-source.zip -d build08
+          test -f build08/settings.gradle.kts
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        working-directory: build08
+        run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WidgetHub-0.8-APK
+          path: build08/app/build/outputs/apk/debug/*.apk

@@ -10,5 +10,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           unzip -q WidgetHub-0.8-reviewed-source.zip -d /tmp/src
-          find /tmp/src/app/src/main -type f | sort
-          for f in /tmp/src/app/src/main/java/ai/widgethub/{Pages,Renderer,HubWidget,Live,Refresh}.kt; do echo "=== $f"; cat "$f" || true; done
+          for f in /tmp/src/app/src/main/java/ai/widgethub/{MainActivity,Importer,Store}.kt; do echo "=== $f"; cat "$f" || true; done

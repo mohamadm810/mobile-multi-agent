@@ -1,0 +1,13 @@
+name: Inspect WidgetHub import
+on:
+  push:
+    branches: [widgethub-0.6]
+    paths: [.github/workflows/widgethub-diagnose.yml]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q WidgetHub-0.8-reviewed-source.zip -d /tmp/src
+          for f in /tmp/src/app/src/main/java/ai/widgethub/{MainActivity,Importer,Store}.kt; do echo "=== $f"; cat "$f" || true; done
